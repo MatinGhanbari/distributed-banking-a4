@@ -1,0 +1,44 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: initialize-topics
+spec:
+  backoffLimit: 12
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: topics
+          image: apache/kafka:4.4.0
+          command:
+            - /bin/bash
+            - -ec
+            - |
+              /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic banking-events --partitions 3 --replication-factor 1 --config max.message.bytes=524288
+              /opt/kafka/bin/kafka-configs.sh --bootstrap-server kafka:9092 --alter --entity-type topics --entity-name banking-events --add-config max.message.bytes=524288
+              /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic banking-events-dlq --partitions 3 --replication-factor 1
+              /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --describe --topic banking-events
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: initialize-schema
+spec:
+  backoffLimit: 12
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: schema
+          image: postgres:16
+          envFrom:
+            - secretRef: {name: local-db}
+          env:
+            - name: PGPASSWORD
+              valueFrom: {secretKeyRef: {name: local-db, key: POSTGRES_PASSWORD}}
+          command: ["sh", "-ec", "psql -v ON_ERROR_STOP=1 -h postgres -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\" -f /schema/schema.sql"]
+          volumeMounts:
+            - {name: schema, mountPath: /schema, readOnly: true}
+      volumes:
+        - name: schema
+          configMap: {name: database-schema}

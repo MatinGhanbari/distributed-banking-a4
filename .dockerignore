@@ -1,0 +1,7 @@
+__pycache__
+*.pyc
+.git
+tests
+demo
+scripts
+k8s

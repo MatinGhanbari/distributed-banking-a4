@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  KAFKA_BOOTSTRAP: kafka:9092
+  KAFKA_TOPIC: banking-events
+  KAFKA_DLQ: banking-events-dlq
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: local-db
+type: Opaque
+stringData:
+  POSTGRES_DB: bank
+  POSTGRES_USER: bank
+  POSTGRES_PASSWORD: local-demo-only
+  DATABASE_URL: postgresql://bank:local-demo-only@postgres:5432/bank

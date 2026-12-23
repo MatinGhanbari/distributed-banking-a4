@@ -1,0 +1,87 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: producer
+spec:
+  selector: {app: producer}
+  ports:
+    - {port: 8080, targetPort: 8080}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: producer
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: producer}
+  template:
+    metadata:
+      labels: {app: producer}
+    spec:
+      containers:
+        - name: producer
+          image: ds-a4-app:local
+          imagePullPolicy: Never
+          envFrom:
+            - configMapRef: {name: app-config}
+          ports:
+            - {containerPort: 8080}
+          readinessProbe:
+            httpGet: {path: /ready, port: 8080}
+            periodSeconds: 10
+            timeoutSeconds: 6
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analytics
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: analytics}
+  template:
+    metadata:
+      labels: {app: analytics}
+    spec:
+      containers:
+        - name: analytics
+          image: ds-a4-app:local
+          imagePullPolicy: Never
+          command: ["python", "-m", "app.consumer"]
+          envFrom:
+            - configMapRef: {name: app-config}
+            - secretRef: {name: local-db}
+          env:
+            - {name: CONSUMER_GROUP, value: analytics}
+          readinessProbe:
+            httpGet: {path: /ready, port: 8080}
+            periodSeconds: 10
+            timeoutSeconds: 6
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fraud
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: fraud}
+  template:
+    metadata:
+      labels: {app: fraud}
+    spec:
+      containers:
+        - name: fraud
+          image: ds-a4-app:local
+          imagePullPolicy: Never
+          command: ["python", "-m", "app.consumer"]
+          envFrom:
+            - configMapRef: {name: app-config}
+            - secretRef: {name: local-db}
+          env:
+            - {name: CONSUMER_GROUP, value: fraud}
+          readinessProbe:
+            httpGet: {path: /ready, port: 8080}
+            periodSeconds: 10
+            timeoutSeconds: 6

@@ -1,0 +1,24 @@
+Started: 2026-12-23T21:00:48+03:30
+$ kubectl --context ds-a4 -n ds-a4 get deploy,sts,svc,pvc,job
+NAME                        READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/analytics   2/2     2            2           7m43s
+deployment.apps/fraud       1/1     1            1           7m43s
+deployment.apps/producer    1/1     1            1           7m43s
+
+NAME                        READY   AGE
+statefulset.apps/kafka      1/1     7m43s
+statefulset.apps/postgres   1/1     7m43s
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)             AGE
+service/kafka      ClusterIP   10.96.188.173   <none>        9092/TCP,9093/TCP   7m43s
+service/postgres   ClusterIP   10.96.166.96    <none>        5432/TCP            7m43s
+service/producer   ClusterIP   10.101.46.33    <none>        8080/TCP            7m43s
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-kafka-0      Bound    pvc-81bc1a69-8b02-4970-9872-f57ffe36f293   2Gi        RWO            standard       <unset>                 7m43s
+persistentvolumeclaim/data-postgres-0   Bound    pvc-5832f242-4215-4ebd-a5ee-932659117c9b   1Gi        RWO            standard       <unset>                 7m42s
+
+NAME                          STATUS     COMPLETIONS   DURATION   AGE
+job.batch/initialize-schema   Complete   1/1           69s        7m42s
+job.batch/initialize-topics   Complete   1/1           52s        7m42s
+Exit: 0; elapsed: 0.16 seconds

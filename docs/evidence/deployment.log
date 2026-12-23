@@ -1,0 +1,76 @@
+Started: 2026-12-23T20:59:27+03:30
+$ powershell -NoProfile -File scripts/start.ps1
+Running#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 288B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 86B done
+#3 DONE 0.0s
+
+#4 [1/5] FROM docker.io/library/python:3.12-slim
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 19.38kB 0.0s done
+#5 DONE 0.0s
+
+#6 [2/5] WORKDIR /srv
+#6 CACHED
+
+#7 [3/5] COPY requirements.txt .
+#7 CACHED
+
+#8 [4/5] RUN pip install --no-cache-dir -r requirements.txt
+#8 CACHED
+
+#9 [5/5] COPY app ./app
+#9 DONE 0.0s
+
+#10 exporting to image
+#10 exporting layers 0.0s done
+#10 writing image sha256:f97ab1688e57205939fe61861e5d23fad0b838168dfd6fa97e9953c4af4dee5c done
+#10 naming to docker.io/library/ds-a4-app:local done
+#10 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/c7ggv3gx0hrlbhqw4a4g0hakv
+namespace/ds-a4 unchanged
+configmap/app-config unchanged
+configmap/database-schema unchanged
+secret/local-db configured
+service/kafka unchanged
+service/postgres unchanged
+service/producer unchanged
+deployment.apps/analytics unchanged
+deployment.apps/fraud unchanged
+deployment.apps/producer unchanged
+statefulset.apps/kafka configured
+statefulset.apps/postgres configured
+job.batch/initialize-schema unchanged
+job.batch/initialize-topics unchanged
+partitioned roll out complete: 1 new pods have been updated...
+partitioned roll out complete: 1 new pods have been updated...
+job.batch/initialize-schema condition met
+job.batch/initialize-topics condition met
+deployment.apps/producer restarted
+Waiting for deployment "producer" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "producer" rollout to finish: 1 old replicas are pending termination...
+deployment "producer" successfully rolled out
+deployment.apps/analytics restarted
+Waiting for deployment "analytics" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "analytics" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "analytics" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "analytics" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "analytics" rollout to finish: 1 old replicas are pending termination...
+deployment "analytics" successfully rolled out
+deployment.apps/fraud restarted
+Waiting for deployment "fraud" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "fraud" rollout to finish: 1 old replicas are pending termination...
+deployment "fraud" successfully rolled out
+Ready. Run: python scripts/experiments.py all
+Exit: 0; elapsed: 81.27 seconds
